@@ -1,4 +1,5 @@
 package org.example.photoalbum.dto;
+
 import lombok.Data;
 
 @Data

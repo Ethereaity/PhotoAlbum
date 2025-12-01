@@ -2,115 +2,614 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>电子相册系统</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        :root { --primary-color: #6c5ce7; --primary-hover: #5b4cc4; --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%); }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg-gradient); min-height: 100vh; }
+        :root {
+            --primary-color: #6c5ce7;
+            --primary-hover: #5b4cc4;
+            --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+        }
 
-        .card { border-radius: 12px; border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.05); transition: 0.3s; }
-        .card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
-        .btn-primary { background-color: var(--primary-color); border: none; padding: 8px 20px; border-radius: 25px; }
-        .btn-primary:hover { background-color: var(--primary-hover); }
-        .avatar-small { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+        }
 
-        .sidebar { background: white; border-radius: 12px; height: calc(100vh - 100px); position: sticky; top: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); padding: 20px; }
-        .sidebar-item { padding: 12px 15px; border-radius: 8px; margin-bottom: 8px; cursor: pointer; color: #555; font-weight: 500; transition: 0.2s; display: flex; align-items: center; }
-        .sidebar-item:hover { background-color: #f0f2f5; color: var(--primary-color); }
-        .sidebar-item.active { background-color: var(--primary-color); color: white; box-shadow: 0 4px 10px rgba(108, 92, 231, 0.3); }
-        .sidebar-item i { width: 24px; text-align: center; margin-right: 10px; }
+        .card {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            transition: 0.3s;
+        }
 
-        .album-card { height: 220px; background-size: cover; background-position: center; border-radius: 12px; cursor: pointer; position: relative; overflow: hidden; }
-        .album-card .overlay { position: absolute; bottom: 0; width: 100%; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); color: white; padding: 20px 15px 15px; transition: 0.3s; }
-        .album-card:hover .overlay { padding-bottom: 20px; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent); }
-        .photo-count-badge { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.6); color: white; padding: 4px 10px; border-radius: 15px; font-size: 0.8rem; backdrop-filter: blur(4px); }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
 
-        .image-card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); transition: 0.3s; position: relative; padding-bottom: 50px; }
-        .image-card:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
-        .image-thumb { height: 180px; width: 100%; object-fit: cover; cursor: pointer; }
-        .image-info { padding: 10px; }
-        .image-tags { display: flex; flex-wrap: wrap; gap: 4px; min-height: 24px; margin-bottom: 5px; }
-        .image-actions { position: absolute; bottom: 10px; right: 10px; display: flex; gap: 5px; z-index: 100; }
-        .tag-pill { font-size: 0.7rem; background: #e9ecef; color: #666; padding: 2px 8px; border-radius: 10px; }
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 25px;
+        }
 
-        .post-card { margin-bottom: 20px; }
-        .post-images-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin-top: 10px; }
-        .post-images-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; cursor: pointer; border: 1px solid #eee; }
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
 
-        .comment-item { position: relative; padding: 5px 0; border-bottom: 1px solid #eee; }
-        .comment-item:last-child { border-bottom: none; }
-        .delete-comment-icon { visibility: hidden; cursor: pointer; color: #dc3545; float: right; }
-        .comment-item:hover .delete-comment-icon { visibility: visible; }
+        .avatar-small {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
 
-        .no-arrow::after { display: none; }
+        .sidebar {
+            background: white;
+            border-radius: 12px;
+            height: calc(100vh - 100px);
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            padding: 20px;
+        }
 
-        .profile-header { text-align: center; margin-bottom: 30px; }
-        .profile-avatar-lg { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 4px solid var(--primary-color); box-shadow: 0 5px 15px rgba(108, 92, 231, 0.3); margin-bottom: 15px; cursor: pointer; transition: 0.3s; }
-        .profile-avatar-lg:hover { filter: brightness(0.9); }
+        .sidebar-item {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            color: #555;
+            font-weight: 500;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+        }
 
-        .lightbox { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 2000; display: none; justify-content: center; align-items: center; flex-direction: column; }
-        .lightbox img { max-width: 90%; max-height: 85vh; border-radius: 4px; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
-        .admin-only { display: none !important; }
-        .filter-bar { background: white; padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); display: none; flex-wrap: wrap; gap: 10px; }
+        .sidebar-item:hover {
+            background-color: #f0f2f5;
+            color: var(--primary-color);
+        }
+
+        .sidebar-item.active {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 10px rgba(108, 92, 231, 0.3);
+        }
+
+        .sidebar-item i {
+            width: 24px;
+            text-align: center;
+            margin-right: 10px;
+        }
+
+        .album-card {
+            height: 220px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 12px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .album-card .overlay {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+            color: white;
+            padding: 20px 15px 15px;
+            transition: 0.3s;
+        }
+
+        .album-card:hover .overlay {
+            padding-bottom: 20px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+        }
+
+        .photo-count-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .image-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: 0.3s;
+            position: relative;
+            padding-bottom: 50px;
+        }
+
+        .image-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .image-thumb {
+            height: 180px;
+            width: 100%;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .image-info {
+            padding: 10px;
+        }
+
+        .image-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            min-height: 24px;
+            margin-bottom: 5px;
+        }
+
+        .image-actions {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+            z-index: 100;
+        }
+
+        .tag-pill {
+            font-size: 0.7rem;
+            background: #e9ecef;
+            color: #666;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .post-card {
+            margin-bottom: 20px;
+        }
+
+        .post-images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .post-images-grid img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid #eee;
+        }
+
+        .comment-item {
+            position: relative;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .comment-item:last-child {
+            border-bottom: none;
+        }
+
+        .delete-comment-icon {
+            visibility: hidden;
+            cursor: pointer;
+            color: #dc3545;
+            float: right;
+        }
+
+        .comment-item:hover .delete-comment-icon {
+            visibility: visible;
+        }
+
+        .no-arrow::after {
+            display: none;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-avatar-lg {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--primary-color);
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.3);
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .profile-avatar-lg:hover {
+            filter: brightness(0.9);
+        }
+
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .lightbox img {
+            max-width: 90%;
+            max-height: 85vh;
+            border-radius: 4px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .admin-only {
+            display: none !important;
+        }
+
+        .filter-bar {
+            background: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+            display: none;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
     </style>
 </head>
 <body>
 
-<div id="login-page" class="d-flex align-items-center justify-content-center" style="height:100vh">
+<div class="d-flex align-items-center justify-content-center" id="login-page" style="height:100vh">
     <div class="card p-5" style="width:400px; border-radius: 20px;">
-        <div class="text-center mb-4"><h3 class="fw-bold" style="color:var(--primary-color)">电子相册系统</h3><p class="text-muted small">记录美好瞬间</p></div>
-        <ul class="nav nav-pills nav-justified mb-4 p-1 bg-light rounded-pill"><li class="nav-item"><a class="nav-link active rounded-pill" id="tab-login" onclick="switchAuth('login')">登录</a></li><li class="nav-item"><a class="nav-link rounded-pill" id="tab-register" onclick="switchAuth('register')">注册</a></li></ul>
-        <div id="view-login"><input type="text" class="form-control mb-3 rounded-pill p-2 px-3" id="loginUser" placeholder="用户名/邮箱"><input type="password" class="form-control mb-3 rounded-pill p-2 px-3" id="loginPass" placeholder="密码"><button class="btn btn-primary w-100 rounded-pill py-2" onclick="login()">立即登录</button></div>
-        <div id="view-register" style="display:none"><input type="text" class="form-control mb-2 rounded-pill" id="regUser" placeholder="用户名"><input type="email" class="form-control mb-2 rounded-pill" id="regEmail" placeholder="邮箱"><input type="text" class="form-control mb-2 rounded-pill" id="regPhone" placeholder="手机号"><input type="password" class="form-control mb-2 rounded-pill" id="regPass" placeholder="密码"><input type="password" class="form-control mb-3 rounded-pill" id="regConfirm" placeholder="确认密码"><button class="btn btn-primary w-100 rounded-pill py-2" onclick="register()">注册账户</button></div>
+        <div class="text-center mb-4"><h3 class="fw-bold" style="color:var(--primary-color)">电子相册系统</h3>
+            <p class="text-muted small">记录美好瞬间</p></div>
+        <ul class="nav nav-pills nav-justified mb-4 p-1 bg-light rounded-pill">
+            <li class="nav-item"><a class="nav-link active rounded-pill" id="tab-login"
+                                    onclick="switchAuth('login')">登录</a></li>
+            <li class="nav-item"><a class="nav-link rounded-pill" id="tab-register"
+                                    onclick="switchAuth('register')">注册</a></li>
+        </ul>
+        <div id="view-login"><input class="form-control mb-3 rounded-pill p-2 px-3" id="loginUser" placeholder="用户名/邮箱"
+                                    type="text"><input class="form-control mb-3 rounded-pill p-2 px-3"
+                                                                     id="loginPass"
+                                                                     placeholder="密码" type="password">
+            <button class="btn btn-primary w-100 rounded-pill py-2" onclick="login()">立即登录</button>
+        </div>
+        <div id="view-register" style="display:none"><input class="form-control mb-2 rounded-pill" id="regUser"
+                                                            placeholder="用户名" type="text"><input class="form-control mb-2 rounded-pill"
+                                                                                                     id="regEmail"
+                                                                                                     placeholder="邮箱"
+                                                                                                     type="email"><input
+                class="form-control mb-2 rounded-pill" id="regPhone" placeholder="手机号" type="text"><input
+                class="form-control mb-2 rounded-pill" id="regPass" placeholder="密码" type="password"><input
+                class="form-control mb-3 rounded-pill" id="regConfirm" placeholder="确认密码" type="password">
+            <button class="btn btn-primary w-100 rounded-pill py-2" onclick="register()">注册账户</button>
+        </div>
     </div>
 </div>
 
-<div id="main-page" class="d-none">
+<div class="d-none" id="main-page">
     <nav class="navbar navbar-expand navbar-light bg-white shadow-sm sticky-top">
-        <div class="container"><a class="navbar-brand fw-bold" href="#" style="color:var(--primary-color)"><i class="fas fa-camera-retro me-2"></i>电子相册</a><ul class="navbar-nav ms-auto align-items-center"><li class="nav-item me-3"><a class="nav-link" href="#" onclick="showCommunity()"><i class="fas fa-globe me-1"></i>动态社区</a></li><li class="nav-item dropdown"><a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown"><img src="" id="navAvatar" class="avatar-small me-2"><span id="navUser" class="fw-medium">User</span></a><ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-2"><li><a class="dropdown-item" href="#" onclick="showProfile()"><i class="fas fa-user-circle me-2"></i>个人中心</a></li><li><hr class="dropdown-divider"></li><li><a class="dropdown-item text-danger" href="#" onclick="logout()"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li></ul></li></ul></div>
+        <div class="container"><a class="navbar-brand fw-bold" href="#" style="color:var(--primary-color)"><i
+                class="fas fa-camera-retro me-2"></i>电子相册</a>
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item me-3"><a class="nav-link" href="#" onclick="showCommunity()"><i
+                        class="fas fa-globe me-1"></i>动态社区</a></li>
+                <li class="nav-item dropdown"><a class="nav-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown"
+                                                 href="#"><img class="avatar-small me-2" id="navAvatar"
+                                                                                src=""><span
+                        class="fw-medium" id="navUser">User</span></a>
+                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-2">
+                        <li><a class="dropdown-item" href="#" onclick="showProfile()"><i
+                                class="fas fa-user-circle me-2"></i>个人中心</a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item text-danger" href="#" onclick="logout()"><i
+                                class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
     </nav>
     <div class="container mt-4">
         <div class="row">
-            <div class="col-lg-3 mb-4"><div class="sidebar"><div id="sidebar-cats"></div><hr class="my-3" style="opacity:0.1"><div class="sidebar-item" id="nav-recycle" onclick="showRecycle()"><i class="fas fa-trash-alt"></i>回收站</div><div class="admin-only"><div class="sidebar-item" id="nav-mgmt" onclick="showMgmt()"><i class="fas fa-layer-group"></i>类别管理</div></div><button class="btn btn-primary w-100 mt-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#albumModal" onclick="prepCreateAlbum()"><i class="fas fa-plus me-2"></i>新建相册</button></div></div>
+            <div class="col-lg-3 mb-4">
+                <div class="sidebar">
+                    <div id="sidebar-cats"></div>
+                    <hr class="my-3" style="opacity:0.1">
+                    <div class="sidebar-item" id="nav-recycle" onclick="showRecycle()"><i class="fas fa-trash-alt"></i>回收站
+                    </div>
+                    <div class="admin-only">
+                        <div class="sidebar-item" id="nav-mgmt" onclick="showMgmt()"><i class="fas fa-layer-group"></i>类别管理
+                        </div>
+                    </div>
+                    <button class="btn btn-primary w-100 mt-4 shadow-sm" data-bs-target="#albumModal"
+                            data-bs-toggle="modal" onclick="prepCreateAlbum()"><i class="fas fa-plus me-2"></i>新建相册
+                    </button>
+                </div>
+            </div>
             <div class="col-lg-9">
-                <div id="page-albums"><h4 class="mb-4 fw-bold text-dark" id="page-title">全部相册</h4><div class="row g-4" id="album-grid"></div></div>
-                <div id="page-detail" class="d-none">
-                    <div class="d-flex justify-content-between align-items-center mb-3"><h4 class="fw-bold mb-0" id="detail-title">相册名</h4><div class="d-flex gap-2"><button class="btn btn-outline-secondary btn-sm" onclick="loadAlbums()"><i class="fas fa-arrow-left me-1"></i>返回</button><button class="btn btn-outline-primary btn-sm" onclick="toggleFilter()"><i class="fas fa-filter me-1"></i>分类</button><div id="album-actions" class="d-flex gap-2"></div></div></div>
-                    <div id="filter-bar" class="filter-bar"></div><div class="row g-3" id="photo-grid"></div>
+                <div id="page-albums"><h4 class="mb-4 fw-bold text-dark" id="page-title">全部相册</h4>
+                    <div class="row g-4" id="album-grid"></div>
                 </div>
-                <div id="page-recycle" class="d-none">
-                    <div class="d-flex justify-content-between align-items-center mb-4"><h4 class="fw-bold">回收站</h4><button class="btn btn-danger btn-sm" onclick="clearRecycle()"><i class="fas fa-dumpster me-2"></i>清空回收站</button></div>
-                    <div class="card p-0 overflow-hidden"><table class="table table-hover mb-0"><thead class="bg-light"><tr><th class="ps-4">名称</th><th>类型</th><th>删除时间</th><th class="text-end pe-4">操作</th></tr></thead><tbody id="recycle-list"></tbody></table></div>
+                <div class="d-none" id="page-detail">
+                    <div class="d-flex justify-content-between align-items-center mb-3"><h4 class="fw-bold mb-0"
+                                                                                            id="detail-title">
+                        相册名</h4>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-secondary btn-sm" onclick="loadAlbums()"><i
+                                    class="fas fa-arrow-left me-1"></i>返回
+                            </button>
+                            <button class="btn btn-outline-primary btn-sm" onclick="toggleFilter()"><i
+                                    class="fas fa-filter me-1"></i>分类
+                            </button>
+                            <div class="d-flex gap-2" id="album-actions"></div>
+                        </div>
+                    </div>
+                    <div class="filter-bar" id="filter-bar"></div>
+                    <div class="row g-3" id="photo-grid"></div>
                 </div>
-                <div id="page-community" class="d-none"><div class="d-flex justify-content-between align-items-center mb-4"><h4 class="fw-bold">动态社区</h4><button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#postModal"><i class="fas fa-pen me-2"></i>发布动态</button></div><div id="post-list"></div></div>
-                <div id="page-mgmt" class="d-none"><h4 class="fw-bold mb-4">相册类别管理</h4><div class="card p-3 mb-4"><div class="input-group"><input type="text" class="form-control" id="newCatName" placeholder="输入新分类名称..."><button class="btn btn-primary px-4" onclick="addCategory()">添加</button></div></div><div class="card border-0 shadow-sm"><ul class="list-group list-group-flush" id="mgmt-list"></ul></div></div>
+                <div class="d-none" id="page-recycle">
+                    <div class="d-flex justify-content-between align-items-center mb-4"><h4 class="fw-bold">回收站</h4>
+                        <button class="btn btn-danger btn-sm" onclick="clearRecycle()"><i
+                                class="fas fa-dumpster me-2"></i>清空回收站
+                        </button>
+                    </div>
+                    <div class="card p-0 overflow-hidden">
+                        <table class="table table-hover mb-0">
+                            <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4">名称</th>
+                                <th>类型</th>
+                                <th>删除时间</th>
+                                <th class="text-end pe-4">操作</th>
+                            </tr>
+                            </thead>
+                            <tbody id="recycle-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="d-none" id="page-community">
+                    <div class="d-flex justify-content-between align-items-center mb-4"><h4 class="fw-bold">
+                        动态社区</h4>
+                        <button class="btn btn-primary shadow-sm" data-bs-target="#postModal" data-bs-toggle="modal"><i
+                                class="fas fa-pen me-2"></i>发布动态
+                        </button>
+                    </div>
+                    <div id="post-list"></div>
+                </div>
+                <div class="d-none" id="page-mgmt"><h4 class="fw-bold mb-4">相册类别管理</h4>
+                    <div class="card p-3 mb-4">
+                        <div class="input-group"><input class="form-control" id="newCatName" placeholder="输入新分类名称..."
+                                                        type="text">
+                            <button class="btn btn-primary px-4" onclick="addCategory()">添加</button>
+                        </div>
+                    </div>
+                    <div class="card border-0 shadow-sm">
+                        <ul class="list-group list-group-flush" id="mgmt-list"></ul>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<div id="profile-page" class="d-none container mt-4">
+<div class="d-none container mt-4" id="profile-page">
     <div class="row justify-content-center">
-        <div class="col-lg-8"><button class="btn btn-outline-secondary mb-3 btn-sm" onclick="closeProfile()"><i class="fas fa-arrow-left me-1"></i>返回主页</button>
-            <div class="card shadow-lg p-5"><div class="profile-header"><div class="position-relative d-inline-block"><img src="" id="p-avatar" class="profile-avatar-lg" onclick="document.getElementById('avatarInput').click()" title="点击更换头像"><div class="position-absolute bottom-0 end-0 bg-white rounded-circle p-1 shadow-sm" style="cursor:pointer" onclick="document.getElementById('avatarInput').click()"><i class="fas fa-camera text-primary"></i></div></div><input type="file" id="avatarInput" hidden onchange="uploadAvatar()"><h3 class="fw-bold mt-2" id="p-username">User</h3><span class="badge bg-secondary rounded-pill" id="p-role">Role</span><div class="mt-4 d-flex justify-content-center gap-2"><button class="btn btn-outline-primary active rounded-pill px-4" id="btn-info" onclick="switchProfileTab('info')">个人信息</button><div class="admin-only d-inline"><button class="btn btn-outline-primary rounded-pill px-4" id="btn-users" onclick="switchProfileTab('users')">用户管理</button></div></div></div>
-                <div id="tab-p-info"><div class="row g-3 mb-4"><div class="col-md-6"><label class="small text-muted">姓</label><input type="text" class="form-control" id="pf-first"></div><div class="col-md-6"><label class="small text-muted">名</label><input type="text" class="form-control" id="pf-last"></div><div class="col-12"><label class="small text-muted">邮箱</label><input type="text" class="form-control" id="pf-email"></div><div class="col-12"><label class="small text-muted">手机</label><input type="text" class="form-control" id="pf-phone"></div><div class="col-12"><label class="small text-muted">个人简介</label><textarea class="form-control" id="pf-bio" rows="3"></textarea></div></div><div class="text-center mb-5"><button class="btn btn-primary px-5 py-2 rounded-pill shadow-sm" onclick="saveProfile()">保存信息</button></div><h5 class="fw-bold border-bottom pb-2 mb-3">安全设置</h5><div class="row g-3 justify-content-center"><div class="col-md-5"><input type="password" class="form-control" id="pwd-old" placeholder="当前密码"></div><div class="col-md-5"><input type="password" class="form-control" id="pwd-new" placeholder="新密码"></div><div class="col-md-2"><button class="btn btn-danger w-100" onclick="changePwd()">修改</button></div></div></div>
-                <div id="tab-p-users" class="d-none"><div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0">系统用户</h5><button class="btn btn-sm btn-primary rounded-pill" onclick="showAddUser()"><i class="fas fa-user-plus me-1"></i>添加</button></div><div class="table-responsive"><table class="table align-middle"><thead class="bg-light"><tr><th>用户</th><th>角色</th><th>状态</th><th>操作</th></tr></thead><tbody id="user-list"></tbody></table></div></div>
+        <div class="col-lg-8">
+            <button class="btn btn-outline-secondary mb-3 btn-sm" onclick="closeProfile()"><i
+                    class="fas fa-arrow-left me-1"></i>返回主页
+            </button>
+            <div class="card shadow-lg p-5">
+                <div class="profile-header">
+                    <div class="position-relative d-inline-block"><img class="profile-avatar-lg" id="p-avatar" onclick="document.getElementById('avatarInput').click()"
+                                                                       src=""
+                                                                       title="点击更换头像">
+                        <div class="position-absolute bottom-0 end-0 bg-white rounded-circle p-1 shadow-sm"
+                             onclick="document.getElementById('avatarInput').click()" style="cursor:pointer"><i
+                                class="fas fa-camera text-primary"></i></div>
+                    </div>
+                    <input hidden id="avatarInput" onchange="uploadAvatar()" type="file">
+                    <h3 class="fw-bold mt-2" id="p-username">User</h3><span class="badge bg-secondary rounded-pill"
+                                                                            id="p-role">Role</span>
+                    <div class="mt-4 d-flex justify-content-center gap-2">
+                        <button class="btn btn-outline-primary active rounded-pill px-4" id="btn-info"
+                                onclick="switchProfileTab('info')">个人信息
+                        </button>
+                        <div class="admin-only d-inline">
+                            <button class="btn btn-outline-primary rounded-pill px-4" id="btn-users"
+                                    onclick="switchProfileTab('users')">用户管理
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="tab-p-info">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6"><label class="small text-muted">姓</label><input class="form-control"
+                                                                                               id="pf-first"
+                                                                                               type="text"></div>
+                        <div class="col-md-6"><label class="small text-muted">名</label><input class="form-control"
+                                                                                               id="pf-last"
+                                                                                               type="text"></div>
+                        <div class="col-12"><label class="small text-muted">邮箱</label><input class="form-control"
+                                                                                               id="pf-email"
+                                                                                               type="text"></div>
+                        <div class="col-12"><label class="small text-muted">手机</label><input class="form-control"
+                                                                                               id="pf-phone"
+                                                                                               type="text"></div>
+                        <div class="col-12"><label class="small text-muted">个人简介</label><textarea
+                                class="form-control" id="pf-bio" rows="3"></textarea></div>
+                    </div>
+                    <div class="text-center mb-5">
+                        <button class="btn btn-primary px-5 py-2 rounded-pill shadow-sm" onclick="saveProfile()">
+                            保存信息
+                        </button>
+                    </div>
+                    <h5 class="fw-bold border-bottom pb-2 mb-3">安全设置</h5>
+                    <div class="row g-3 justify-content-center">
+                        <div class="col-md-5"><input class="form-control" id="pwd-old" placeholder="当前密码"
+                                                     type="password"></div>
+                        <div class="col-md-5"><input class="form-control" id="pwd-new" placeholder="新密码"
+                                                     type="password"></div>
+                        <div class="col-md-2">
+                            <button class="btn btn-danger w-100" onclick="changePwd()">修改</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-none" id="tab-p-users">
+                    <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0">系统用户</h5>
+                        <button class="btn btn-sm btn-primary rounded-pill" onclick="showAddUser()"><i
+                                class="fas fa-user-plus me-1"></i>添加
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="bg-light">
+                            <tr>
+                                <th>用户</th>
+                                <th>角色</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                            </thead>
+                            <tbody id="user-list"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<div class="lightbox" id="lightbox"><img id="lightbox-img" src=""><button class="btn btn-light rounded-circle position-absolute top-0 end-0 m-4" onclick="document.getElementById('lightbox').style.display='none'"><i class="fas fa-times"></i></button></div>
+<div class="lightbox" id="lightbox"><img id="lightbox-img" src="">
+    <button class="btn btn-light rounded-circle position-absolute top-0 end-0 m-4"
+            onclick="document.getElementById('lightbox').style.display='none'"><i class="fas fa-times"></i></button>
+</div>
 
 <!-- Photo Info Modal: Deleted btn left, Confirm btn right -->
-<div class="modal fade" id="photoInfoModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">图片信息</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="photoInfoContent"></div><div class="modal-footer d-flex justify-content-between"><button class="btn btn-danger" id="photoInfoDeleteBtn" style="display:none">删除图片</button><button class="btn btn-primary" data-bs-dismiss="modal">确定</button></div></div></div></div>
+<div class="modal fade" id="photoInfoModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">图片信息</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="photoInfoContent"></div>
+            <div class="modal-footer d-flex justify-content-between">
+                <button class="btn btn-danger" id="photoInfoDeleteBtn" style="display:none">删除图片</button>
+                <button class="btn btn-primary" data-bs-dismiss="modal">确定</button>
+            </div>
+        </div>
+    </div>
+</div>
 
-<div class="modal fade" id="albumModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow"><div class="modal-header border-0"><h5 class="modal-title fw-bold" id="albumModalTitle">相册</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="editAlbumId"><input type="text" class="form-control mb-3" id="m-albumName" placeholder="相册名称"><textarea class="form-control mb-3" id="m-albumDesc" placeholder="描述"></textarea><select class="form-select mb-3" id="m-albumCat"></select><label class="small text-muted mb-1">封面图片</label><input type="file" class="form-control" id="m-albumCover"></div><div class="modal-footer border-0"><button class="btn btn-primary px-4" onclick="submitAlbum()">保存</button></div></div></div></div>
-<div class="modal fade" id="photoModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow"><div class="modal-header border-0"><h5 class="modal-title fw-bold">上传图片</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="file" class="form-control mb-3" id="up-files" multiple><div class="row g-2 mb-3"><div class="col-6"><select class="form-select" id="up-perm"><option value="viewOnly">仅查看</option><option value="download">可下载</option><option value="hidden">隐藏</option></select></div><div class="col-6"><div class="input-group"><input type="text" class="form-control" id="up-tag-input" placeholder="标签"><button class="btn btn-outline-secondary" onclick="addTag('up-tags', 'up-tag-input')">+</button></div></div></div><div id="up-tags-container" class="d-flex flex-wrap gap-1"></div></div><div class="modal-footer border-0"><button class="btn btn-primary px-4" onclick="submitPhotos()">开始上传</button></div></div></div></div>
-<div class="modal fade" id="postModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow"><div class="modal-header border-0"><h5 class="modal-title fw-bold" id="postModalTitle">发布动态</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="editPostId"><textarea class="form-control mb-3" id="post-content" rows="4" placeholder="分享你的故事..."></textarea><input type="file" class="form-control" id="post-imgs" multiple accept="image/*"></div><div class="modal-footer border-0"><button class="btn btn-primary px-4" onclick="submitPost()">发布</button></div></div></div></div>
-<div class="modal fade" id="userModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow"><div class="modal-header"><h5 class="modal-title">用户</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="text" class="form-control mb-2" id="au-name" placeholder="用户名"><input type="password" class="form-control mb-2" id="au-pass" placeholder="密码"><select class="form-select" id="au-role"><option value="ROLE_USER">普通用户</option><option value="ROLE_ADMIN">管理员</option></select></div><div class="modal-footer"><button class="btn btn-primary" onclick="submitAddUser()">确认</button></div></div></div></div>
+<div class="modal fade" id="albumModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0"><h5 class="modal-title fw-bold" id="albumModalTitle">相册</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body"><input id="editAlbumId" type="hidden"><input class="form-control mb-3" id="m-albumName"
+                                                                                 placeholder="相册名称"
+                                                                                 type="text"><textarea
+                    class="form-control mb-3" id="m-albumDesc" placeholder="描述"></textarea><select
+                    class="form-select mb-3" id="m-albumCat"></select><label
+                    class="small text-muted mb-1">封面图片</label><input class="form-control" id="m-albumCover"
+                                                                         type="file"></div>
+            <div class="modal-footer border-0">
+                <button class="btn btn-primary px-4" onclick="submitAlbum()">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="photoModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0"><h5 class="modal-title fw-bold">上传图片</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body"><input class="form-control mb-3" id="up-files" multiple type="file">
+                <div class="row g-2 mb-3">
+                    <div class="col-6"><select class="form-select" id="up-perm">
+                        <option value="viewOnly">仅查看</option>
+                        <option value="download">可下载</option>
+                        <option value="hidden">隐藏</option>
+                    </select></div>
+                    <div class="col-6">
+                        <div class="input-group"><input class="form-control" id="up-tag-input" placeholder="标签"
+                                                        type="text">
+                            <button class="btn btn-outline-secondary" onclick="addTag('up-tags', 'up-tag-input')">+
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-1" id="up-tags-container"></div>
+            </div>
+            <div class="modal-footer border-0">
+                <button class="btn btn-primary px-4" onclick="submitPhotos()">开始上传</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="postModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0"><h5 class="modal-title fw-bold" id="postModalTitle">发布动态</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body"><input id="editPostId" type="hidden"><textarea class="form-control mb-3"
+                                                                                   id="post-content" placeholder="分享你的故事..."
+                                                                                   rows="4"></textarea><input
+                    accept="image/*" class="form-control" id="post-imgs" multiple type="file"></div>
+            <div class="modal-footer border-0">
+                <button class="btn btn-primary px-4" onclick="submitPost()">发布</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="userModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header"><h5 class="modal-title">用户</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body"><input class="form-control mb-2" id="au-name" placeholder="用户名"
+                                           type="text"><input class="form-control mb-2" id="au-pass"
+                                                                       placeholder="密码" type="password"><select
+                    class="form-select" id="au-role">
+                <option value="ROLE_USER">普通用户</option>
+                <option value="ROLE_ADMIN">管理员</option>
+            </select></div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="submitAddUser()">确认</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 <script>
@@ -119,42 +618,147 @@
     let currentUser = JSON.parse(localStorage.getItem('user'));
     let currentAlbumId = null, tempTags = [], currentPhotos = [], activeFilterTags = new Set();
 
-    if(token) init();
+    if (token) init();
 
     function init() {
-        document.getElementById('login-page').classList.add('d-none'); document.getElementById('main-page').classList.remove('d-none');
+        document.getElementById('login-page').classList.add('d-none');
+        document.getElementById('main-page').classList.remove('d-none');
         updateNavUser();
-        if(currentUser.role === 'ROLE_ADMIN') document.querySelectorAll('.admin-only').forEach(e => e.style.setProperty('display', 'block', 'important'));
-        loadSidebar(); loadAlbums();
+        if (currentUser.role === 'ROLE_ADMIN') document.querySelectorAll('.admin-only').forEach(e => e.style.setProperty('display', 'block', 'important'));
+        loadSidebar();
+        loadAlbums();
     }
-    function updateNavUser() { document.getElementById('navUser').textContent = currentUser.username; document.getElementById('navAvatar').src = currentUser.avatar || 'https://via.placeholder.com/32'; }
-    function switchAuth(type) { document.getElementById('view-login').style.display = type === 'login' ? 'block' : 'none'; document.getElementById('view-register').style.display = type === 'register' ? 'block' : 'none'; document.getElementById('tab-login').classList.toggle('active', type === 'login'); document.getElementById('tab-register').classList.toggle('active', type === 'register'); }
-    async function login() { try { const res = await fetch(`${API}/auth/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username:document.getElementById('loginUser').value, password:document.getElementById('loginPass').value}) }); if(!res.ok) throw new Error(); const data = await res.json(); localStorage.setItem('token', data.token); localStorage.setItem('user', JSON.stringify(data.user)); location.reload(); } catch(e) { alert('登录失败'); } }
-    async function register() { try { const res = await fetch(`${API}/auth/register`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username:document.getElementById('regUser').value, email:document.getElementById('regEmail').value, phone:document.getElementById('regPhone').value, password:document.getElementById('regPass').value, confirmPassword:document.getElementById('regConfirm').value}) }); if(!res.ok) throw new Error(); alert('注册成功'); switchAuth('login'); } catch(e) { alert('注册失败'); } }
-    function logout() { localStorage.clear(); location.reload(); }
-    async function api(url, method='GET', body=null, isFile=false) { const headers = {'Authorization':`Bearer ${token}`}; if(body && !isFile) headers['Content-Type'] = 'application/json'; const res = await fetch(API+url, {method, headers, body: isFile ? body : (body?JSON.stringify(body):null)}); if(res.status === 403) logout(); return res; }
-    function setActive(el) { document.querySelectorAll('.sidebar-item').forEach(e => e.classList.remove('active')); if(el) el.classList.add('active'); }
-    function showPage(id) { ['page-albums', 'page-detail', 'page-recycle', 'page-community', 'page-mgmt'].forEach(p => document.getElementById(p).classList.add('d-none')); document.getElementById(id).classList.remove('d-none'); }
 
-    async function loadSidebar() { const res = await api('/categories'); const cats = await res.json(); const div = document.getElementById('sidebar-cats'); div.innerHTML = `<div class="sidebar-item active" id="nav-all" onclick="loadAlbums(null, this)"><i class="fas fa-images"></i>全部相册</div>`; cats.forEach(c => div.innerHTML += `<div class="sidebar-item" onclick="loadAlbums(${c.id}, this, '${c.name}')"><i class="fas fa-folder"></i>${c.name}</div>`); }
-    async function loadAlbums(catId=null, el=null, catName='全部相册') { if(el) setActive(el); else setActive(document.getElementById('nav-all')); showPage('page-albums'); document.getElementById('page-title').innerText = catName; const res = await api(`/albums${catId?`?categoryId=${catId}`:''}`); const albums = await res.json(); const grid = document.getElementById('album-grid'); grid.innerHTML = ''; albums.forEach(a => { grid.innerHTML += `<div class="col-md-4 col-sm-6"><div class="album-card shadow-sm" style="background-image:url('${a.coverUrl}')" onclick="viewAlbum(${a.id}, '${a.name}', ${a.userId})"><div class="photo-count-badge"><i class="fas fa-image me-1"></i>${a.photoCount}</div><div class="overlay"><h5 class="fw-bold mb-1">${a.name}</h5><p class="mb-0 small text-white-50 text-truncate">${a.description||'无描述'}</p></div></div></div>`; }); }
+    function updateNavUser() {
+        document.getElementById('navUser').textContent = currentUser.username;
+        document.getElementById('navAvatar').src = currentUser.avatar || 'https://via.placeholder.com/32';
+    }
+
+    function switchAuth(type) {
+        document.getElementById('view-login').style.display = type === 'login' ? 'block' : 'none';
+        document.getElementById('view-register').style.display = type === 'register' ? 'block' : 'none';
+        document.getElementById('tab-login').classList.toggle('active', type === 'login');
+        document.getElementById('tab-register').classList.toggle('active', type === 'register');
+    }
+
+    async function login() {
+        try {
+            const res = await fetch(`${API}/auth/login`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    username: document.getElementById('loginUser').value,
+                    password: document.getElementById('loginPass').value
+                })
+            });
+            if (!res.ok) throw new Error();
+            const data = await res.json();
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('user', JSON.stringify(data.user));
+            location.reload();
+        } catch (e) {
+            alert('登录失败');
+        }
+    }
+
+    async function register() {
+        try {
+            const res = await fetch(`${API}/auth/register`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    username: document.getElementById('regUser').value,
+                    email: document.getElementById('regEmail').value,
+                    phone: document.getElementById('regPhone').value,
+                    password: document.getElementById('regPass').value,
+                    confirmPassword: document.getElementById('regConfirm').value
+                })
+            });
+            if (!res.ok) throw new Error();
+            alert('注册成功');
+            switchAuth('login');
+        } catch (e) {
+            alert('注册失败');
+        }
+    }
+
+    function logout() {
+        localStorage.clear();
+        location.reload();
+    }
+
+    async function api(url, method = 'GET', body = null, isFile = false) {
+        const headers = {'Authorization': `Bearer ${token}`};
+        if (body && !isFile) headers['Content-Type'] = 'application/json';
+        const res = await fetch(API + url, {
+            method,
+            headers,
+            body: isFile ? body : (body ? JSON.stringify(body) : null)
+        });
+        if (res.status === 403) logout();
+        return res;
+    }
+
+    function setActive(el) {
+        document.querySelectorAll('.sidebar-item').forEach(e => e.classList.remove('active'));
+        if (el) el.classList.add('active');
+    }
+
+    function showPage(id) {
+        ['page-albums', 'page-detail', 'page-recycle', 'page-community', 'page-mgmt'].forEach(p => document.getElementById(p).classList.add('d-none'));
+        document.getElementById(id).classList.remove('d-none');
+    }
+
+    async function loadSidebar() {
+        const res = await api('/categories');
+        const cats = await res.json();
+        const div = document.getElementById('sidebar-cats');
+        div.innerHTML = `<div class="sidebar-item active" id="nav-all" onclick="loadAlbums(null, this)"><i class="fas fa-images"></i>全部相册</div>`;
+        cats.forEach(c => div.innerHTML += `<div class="sidebar-item" onclick="loadAlbums(${c.id}, this, '${c.name}')"><i class="fas fa-folder"></i>${c.name}</div>`);
+    }
+
+    async function loadAlbums(catId = null, el = null, catName = '全部相册') {
+        if (el) setActive(el); else setActive(document.getElementById('nav-all'));
+        showPage('page-albums');
+        document.getElementById('page-title').innerText = catName;
+        const res = await api(`/albums${catId ? `?categoryId=${catId}` : ''}`);
+        const albums = await res.json();
+        const grid = document.getElementById('album-grid');
+        grid.innerHTML = '';
+        albums.forEach(a => {
+            grid.innerHTML += `<div class="col-md-4 col-sm-6"><div class="album-card shadow-sm" style="background-image:url('${a.coverUrl}')" onclick="viewAlbum(${a.id}, '${a.name}', ${a.userId})"><div class="photo-count-badge"><i class="fas fa-image me-1"></i>${a.photoCount}</div><div class="overlay"><h5 class="fw-bold mb-1">${a.name}</h5><p class="mb-0 small text-white-50 text-truncate">${a.description || '无描述'}</p></div></div></div>`;
+        });
+    }
+
     async function viewAlbum(id, name, ownerId) {
-        currentAlbumId = id; showPage('page-detail'); document.getElementById('detail-title').innerText = name; document.getElementById('filter-bar').style.display = 'none'; activeFilterTags.clear();
-        const actionsDiv = document.getElementById('album-actions'); actionsDiv.innerHTML = '';
+        currentAlbumId = id;
+        showPage('page-detail');
+        document.getElementById('detail-title').innerText = name;
+        document.getElementById('filter-bar').style.display = 'none';
+        activeFilterTags.clear();
+        const actionsDiv = document.getElementById('album-actions');
+        actionsDiv.innerHTML = '';
         const canEdit = currentUser.id === ownerId || currentUser.role === 'ROLE_ADMIN';
-        if(canEdit) actionsDiv.innerHTML = `<button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#photoModal" onclick="resetTags()"><i class="fas fa-cloud-upload-alt me-1"></i>上传图片</button><button class="btn btn-outline-secondary btn-sm" onclick="prepEditAlbum()"><i class="fas fa-cog"></i></button><button class="btn btn-danger btn-sm" onclick="deleteAlbum()"><i class="fas fa-trash-alt me-1"></i>删除相册</button>`;
+        if (canEdit) actionsDiv.innerHTML = `<button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#photoModal" onclick="resetTags()"><i class="fas fa-cloud-upload-alt me-1"></i>上传图片</button><button class="btn btn-outline-secondary btn-sm" onclick="prepEditAlbum()"><i class="fas fa-cog"></i></button><button class="btn btn-danger btn-sm" onclick="deleteAlbum()"><i class="fas fa-trash-alt me-1"></i>删除相册</button>`;
         else actionsDiv.innerHTML = `<button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#photoModal" onclick="resetTags()"><i class="fas fa-cloud-upload-alt me-1"></i>上传图片</button>`;
-        const res = await api(`/albums/${id}/photos`); currentPhotos = await res.json(); renderPhotos(currentPhotos);
+        const res = await api(`/albums/${id}/photos`);
+        currentPhotos = await res.json();
+        renderPhotos(currentPhotos);
     }
 
     function renderPhotos(photos) {
-        const grid = document.getElementById('photo-grid'); grid.innerHTML = '';
-        if(photos.length===0){ grid.innerHTML='<div class="col-12 text-center text-muted py-5">暂无图片</div>'; return; }
+        const grid = document.getElementById('photo-grid');
+        grid.innerHTML = '';
+        if (photos.length === 0) {
+            grid.innerHTML = '<div class="col-12 text-center text-muted py-5">暂无图片</div>';
+            return;
+        }
         photos.forEach(p => {
-            const tagsArr = p.tags ? p.tags.split(',') : []; const tagHtml = tagsArr.map(t => `<span class="tag-pill">${t}</span>`).join('');
+            const tagsArr = p.tags ? p.tags.split(',') : [];
+            const tagHtml = tagsArr.map(t => `<span class="tag-pill">${t}</span>`).join('');
             const canDownload = p.permission !== 'viewOnly' || p.isOwner;
-            let btns = `<button class="btn btn-light btn-sm shadow-sm border text-info" onclick="showPhotoInfo('${p.id}', '${p.userName}', '${p.createTime}', '${p.permission}', '${p.tags||'无'}', ${p.canDelete})" title="信息"><i class="fas fa-info-circle"></i></button>`;
-            if(canDownload) btns += `<a href="${p.url}" download="${p.originalName}" class="btn btn-light btn-sm shadow-sm border text-primary" title="下载"><i class="fas fa-download"></i></a>`;
+            let btns = `<button class="btn btn-light btn-sm shadow-sm border text-info" onclick="showPhotoInfo('${p.id}', '${p.userName}', '${p.createTime}', '${p.permission}', '${p.tags || '无'}', ${p.canDelete})" title="信息"><i class="fas fa-info-circle"></i></button>`;
+            if (canDownload) btns += `<a href="${p.url}" download="${p.originalName}" class="btn btn-light btn-sm shadow-sm border text-primary" title="下载"><i class="fas fa-download"></i></a>`;
             grid.innerHTML += `<div class="col-md-3 col-sm-6"><div class="image-card"><img src="${p.url}" class="image-thumb" ondblclick="showLightbox('${p.url}')"><div class="image-info"><div class="image-tags">${tagHtml}</div><div class="image-actions">${btns}</div></div></div></div>`;
         });
     }
@@ -162,64 +766,377 @@
     function showPhotoInfo(id, user, time, perm, tags, canDelete) {
         document.getElementById('photoInfoContent').innerHTML = `<p><strong>上传者:</strong> ${user}</p><p><strong>上传时间:</strong> ${time}</p><p><strong>权限:</strong> ${perm}</p><p><strong>标签:</strong> ${tags}</p>`;
         const delBtn = document.getElementById('photoInfoDeleteBtn');
-        if(canDelete) { delBtn.style.display = 'block'; delBtn.onclick = function() { deletePhoto(id); }; }
-        else { delBtn.style.display = 'none'; }
+        if (canDelete) {
+            delBtn.style.display = 'block';
+            delBtn.onclick = function () {
+                deletePhoto(id);
+            };
+        } else {
+            delBtn.style.display = 'none';
+        }
         new bootstrap.Modal(document.getElementById('photoInfoModal')).show();
     }
 
-    function toggleFilter() { const bar = document.getElementById('filter-bar'); if(bar.style.display === 'flex') { bar.style.display = 'none'; renderPhotos(currentPhotos); } else { bar.style.display = 'flex'; const allTags = new Set(); currentPhotos.forEach(p => { if(p.tags) p.tags.split(',').forEach(t => allTags.add(t)); }); bar.innerHTML = ''; if(allTags.size === 0) bar.innerHTML = '<span class="text-muted small">暂无标签</span>'; allTags.forEach(t => { bar.innerHTML += `<div class="form-check"><input class="form-check-input" type="checkbox" id="tag-${t}" onchange="filterPhotos('${t}')"><label class="form-check-label small" for="tag-${t}">${t}</label></div>`; }); } }
-    function filterPhotos(tag) { const chk = document.getElementById(`tag-${tag}`); if(chk.checked) activeFilterTags.add(tag); else activeFilterTags.delete(tag); if(activeFilterTags.size === 0) renderPhotos(currentPhotos); else { const filtered = currentPhotos.filter(p => { if(!p.tags) return false; const pTags = p.tags.split(','); return Array.from(activeFilterTags).every(ft => pTags.includes(ft)); }); renderPhotos(filtered); } }
-    function resetTags() { tempTags = []; renderTags(); document.getElementById('up-files').value = ''; }
-    function addTag(cid, iid) { const v=document.getElementById(iid).value; if(v){tempTags.push(v); document.getElementById(iid).value=''; renderTags();} }
-    function removeTag(i) { tempTags.splice(i,1); renderTags(); }
-    function renderTags() { document.getElementById('up-tags-container').innerHTML = tempTags.map((t,i) => `<span class="badge bg-secondary">${t} <i class="fas fa-times ms-1" style="cursor:pointer" onclick="removeTag(${i})"></i></span>`).join(''); }
-    async function submitPhotos() { const fd = new FormData(); fd.append('albumId', currentAlbumId); fd.append('permission', document.getElementById('up-perm').value); fd.append('tags', tempTags.join(',')); for(let f of document.getElementById('up-files').files) fd.append('files', f); await api('/photos', 'POST', fd, true); bootstrap.Modal.getInstance(document.getElementById('photoModal')).hide(); const res = await api(`/albums/${currentAlbumId}/photos`); currentPhotos = await res.json(); renderPhotos(currentPhotos); loadAlbums(); }
-    async function prepCreateAlbum() { document.getElementById('albumModalTitle').innerText = '创建相册'; document.getElementById('editAlbumId').value = ''; document.getElementById('m-albumName').value = ''; document.getElementById('m-albumDesc').value = ''; document.getElementById('m-albumCover').value = ''; fillCatSelect(); }
-    async function prepEditAlbum() { document.getElementById('albumModalTitle').innerText = '修改相册'; document.getElementById('editAlbumId').value = currentAlbumId; fillCatSelect(); new bootstrap.Modal(document.getElementById('albumModal')).show(); }
-    async function fillCatSelect() { const res = await api('/categories'); const cats = await res.json(); const sel = document.getElementById('m-albumCat'); sel.innerHTML = ''; cats.forEach(c => sel.innerHTML += `<option value="${c.id}">${c.name}</option>`); }
-    async function submitAlbum() { const id = document.getElementById('editAlbumId').value; const fd = new FormData(); fd.append('name', document.getElementById('m-albumName').value); fd.append('description', document.getElementById('m-albumDesc').value); fd.append('categoryId', document.getElementById('m-albumCat').value); if(document.getElementById('m-albumCover').files[0]) fd.append('cover', document.getElementById('m-albumCover').files[0]); if(id) await api(`/albums/${id}`, 'PUT', fd, true); else await api('/albums', 'POST', fd, true); bootstrap.Modal.getInstance(document.getElementById('albumModal')).hide(); loadAlbums(); }
-    async function deleteAlbum() { if(confirm('确定移入回收站？')) { await api(`/albums/${currentAlbumId}/recycle`, 'POST'); loadAlbums(); } }
-    async function deletePhoto(id) { if(confirm('确定删除图片？')) { await api(`/photos/${id}/recycle`, 'POST'); bootstrap.Modal.getInstance(document.getElementById('photoInfoModal')).hide(); viewAlbum(currentAlbumId, document.getElementById('detail-title').innerText, currentUser.id); } }
-    function showLightbox(url) { document.getElementById('lightbox-img').src = url; document.getElementById('lightbox').style.display = 'flex'; }
+    function toggleFilter() {
+        const bar = document.getElementById('filter-bar');
+        if (bar.style.display === 'flex') {
+            bar.style.display = 'none';
+            renderPhotos(currentPhotos);
+        } else {
+            bar.style.display = 'flex';
+            const allTags = new Set();
+            currentPhotos.forEach(p => {
+                if (p.tags) p.tags.split(',').forEach(t => allTags.add(t));
+            });
+            bar.innerHTML = '';
+            if (allTags.size === 0) bar.innerHTML = '<span class="text-muted small">暂无标签</span>';
+            allTags.forEach(t => {
+                bar.innerHTML += `<div class="form-check"><input class="form-check-input" type="checkbox" id="tag-${t}" onchange="filterPhotos('${t}')"><label class="form-check-label small" for="tag-${t}">${t}</label></div>`;
+            });
+        }
+    }
 
-    async function showRecycle() { setActive(document.getElementById('nav-recycle')); showPage('page-recycle'); const res = await api('/recycle'); const items = await res.json(); const tb = document.getElementById('recycle-list'); tb.innerHTML = ''; items.forEach(i => { tb.innerHTML += `<tr class="align-middle"><td class="ps-4"><div class="d-flex align-items-center">${i.type==='photo'?`<img src="${i.originalUrl}" style="width:40px;height:40px;object-fit:cover;border-radius:4px" class="me-2">`:''}<span>${i.name}</span></div></td><td><span class="badge ${i.type==='album'?'bg-primary':'bg-info'}">${i.type==='album'?'相册':'图片'}</span></td><td>${i.deleteTime}</td><td class="text-end pe-4"><button class="btn btn-sm btn-success me-2" onclick="restore('${i.type}', ${i.id})">恢复</button><button class="btn btn-sm btn-outline-danger ms-2" onclick="permDelete('${i.type}', ${i.id})">删除</button></td></tr>`; }); }
-    async function restore(t,id) { await api(`/recycle/${t}/${id}/restore`, 'POST'); showRecycle(); }
-    async function permDelete(t,id) { if(confirm('确定彻底删除？')) { await api(`/recycle/${t}/${id}`, 'DELETE'); showRecycle(); } }
-    async function clearRecycle() { if(confirm('确定清空？')) { await api('/recycle/all', 'DELETE'); showRecycle(); } }
+    function filterPhotos(tag) {
+        const chk = document.getElementById(`tag-${tag}`);
+        if (chk.checked) activeFilterTags.add(tag); else activeFilterTags.delete(tag);
+        if (activeFilterTags.size === 0) renderPhotos(currentPhotos); else {
+            const filtered = currentPhotos.filter(p => {
+                if (!p.tags) return false;
+                const pTags = p.tags.split(',');
+                return Array.from(activeFilterTags).every(ft => pTags.includes(ft));
+            });
+            renderPhotos(filtered);
+        }
+    }
 
-    async function showCommunity() {
-        setActive(null); showPage('page-community'); const res = await api('/community/posts'); const posts = await res.json(); const div = document.getElementById('post-list'); div.innerHTML = '';
-        posts.forEach(p => {
-            let menu = '';
-            if(p.canEdit || p.canDelete) {
-                menu = `<div class="dropdown"><button class="btn btn-link text-dark no-arrow p-0" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-h"></i></button><ul class="dropdown-menu dropdown-menu-end">${p.canEdit ? `<li><a class="dropdown-item" href="#" onclick="prepEditPost(${p.id}, '${p.content}')">编辑</a></li>` : ''}${p.canDelete ? `<li><a class="dropdown-item text-danger" href="#" onclick="delPost(${p.id})">删除</a></li>` : ''}</ul></div>`;
-            }
-            div.innerHTML += `<div class="card post-card p-4 border-0 shadow-sm"><div class="d-flex justify-content-between"><div class="d-flex align-items-center mb-3"><img src="${p.userAvatar||'https://via.placeholder.com/40'}" class="rounded-circle me-3" width="45" height="45"><div><div class="fw-bold">${p.username}</div><small class="text-muted">${p.timeAgo}</small></div></div>${menu}</div><p class="mb-3">${p.content}</p><div class="post-images-grid mb-3">${p.images.map(url => `<img src="${url}" onclick="showLightbox('${url}')">`).join('')}</div><div class="d-flex gap-4 text-muted mb-3"><span class="clickable" onclick="likePost(${p.id})"><i class="fas fa-heart me-1 ${p.hasLiked?'text-danger':''}"></i>${p.likeCount}</span><span><i class="fas fa-comment me-1"></i>${p.commentCount}</span></div><div class="bg-light p-3 rounded-3">${p.comments.map(c => `<div class="comment-item d-flex justify-content-between mb-2 small"><span><span class="fw-bold text-dark">${c.username}</span> <span class="text-muted ms-2">${c.timeAgo}</span><br>${c.content}</span>${c.canDelete ? `<i class="fas fa-trash delete-comment-icon" onclick="delComment(${c.id})"></i>` : ''}</div>`).join('')}<div class="input-group mt-2"><input type="text" class="form-control form-control-sm border-0" id="c-input-${p.id}" placeholder="写评论..."><button class="btn btn-sm btn-primary" onclick="postComment(${p.id})">发送</button></div></div></div>`;
+    function resetTags() {
+        tempTags = [];
+        renderTags();
+        document.getElementById('up-files').value = '';
+    }
+
+    function addTag(cid, iid) {
+        const v = document.getElementById(iid).value;
+        if (v) {
+            tempTags.push(v);
+            document.getElementById(iid).value = '';
+            renderTags();
+        }
+    }
+
+    function removeTag(i) {
+        tempTags.splice(i, 1);
+        renderTags();
+    }
+
+    function renderTags() {
+        document.getElementById('up-tags-container').innerHTML = tempTags.map((t, i) => `<span class="badge bg-secondary">${t} <i class="fas fa-times ms-1" style="cursor:pointer" onclick="removeTag(${i})"></i></span>`).join('');
+    }
+
+    async function submitPhotos() {
+        const fd = new FormData();
+        fd.append('albumId', currentAlbumId);
+        fd.append('permission', document.getElementById('up-perm').value);
+        fd.append('tags', tempTags.join(','));
+        for (let f of document.getElementById('up-files').files) fd.append('files', f);
+        await api('/photos', 'POST', fd, true);
+        bootstrap.Modal.getInstance(document.getElementById('photoModal')).hide();
+        const res = await api(`/albums/${currentAlbumId}/photos`);
+        currentPhotos = await res.json();
+        renderPhotos(currentPhotos);
+        loadAlbums();
+    }
+
+    async function prepCreateAlbum() {
+        document.getElementById('albumModalTitle').innerText = '创建相册';
+        document.getElementById('editAlbumId').value = '';
+        document.getElementById('m-albumName').value = '';
+        document.getElementById('m-albumDesc').value = '';
+        document.getElementById('m-albumCover').value = '';
+        fillCatSelect();
+    }
+
+    async function prepEditAlbum() {
+        document.getElementById('albumModalTitle').innerText = '修改相册';
+        document.getElementById('editAlbumId').value = currentAlbumId;
+        fillCatSelect();
+        new bootstrap.Modal(document.getElementById('albumModal')).show();
+    }
+
+    async function fillCatSelect() {
+        const res = await api('/categories');
+        const cats = await res.json();
+        const sel = document.getElementById('m-albumCat');
+        sel.innerHTML = '';
+        cats.forEach(c => sel.innerHTML += `<option value="${c.id}">${c.name}</option>`);
+    }
+
+    async function submitAlbum() {
+        const id = document.getElementById('editAlbumId').value;
+        const fd = new FormData();
+        fd.append('name', document.getElementById('m-albumName').value);
+        fd.append('description', document.getElementById('m-albumDesc').value);
+        fd.append('categoryId', document.getElementById('m-albumCat').value);
+        if (document.getElementById('m-albumCover').files[0]) fd.append('cover', document.getElementById('m-albumCover').files[0]);
+        if (id) await api(`/albums/${id}`, 'PUT', fd, true); else await api('/albums', 'POST', fd, true);
+        bootstrap.Modal.getInstance(document.getElementById('albumModal')).hide();
+        loadAlbums();
+    }
+
+    async function deleteAlbum() {
+        if (confirm('确定移入回收站？')) {
+            await api(`/albums/${currentAlbumId}/recycle`, 'POST');
+            loadAlbums();
+        }
+    }
+
+    async function deletePhoto(id) {
+        if (confirm('确定删除图片？')) {
+            await api(`/photos/${id}/recycle`, 'POST');
+            bootstrap.Modal.getInstance(document.getElementById('photoInfoModal')).hide();
+            viewAlbum(currentAlbumId, document.getElementById('detail-title').innerText, currentUser.id);
+        }
+    }
+
+    function showLightbox(url) {
+        document.getElementById('lightbox-img').src = url;
+        document.getElementById('lightbox').style.display = 'flex';
+    }
+
+    async function showRecycle() {
+        setActive(document.getElementById('nav-recycle'));
+        showPage('page-recycle');
+        const res = await api('/recycle');
+        const items = await res.json();
+        const tb = document.getElementById('recycle-list');
+        tb.innerHTML = '';
+        items.forEach(i => {
+            tb.innerHTML += `<tr class="align-middle"><td class="ps-4"><div class="d-flex align-items-center">${i.type === 'photo' ? `<img src="${i.originalUrl}" style="width:40px;height:40px;object-fit:cover;border-radius:4px" class="me-2">` : ''}<span>${i.name}</span></div></td><td><span class="badge ${i.type === 'album' ? 'bg-primary' : 'bg-info'}">${i.type === 'album' ? '相册' : '图片'}</span></td><td>${i.deleteTime}</td><td class="text-end pe-4"><button class="btn btn-sm btn-success me-2" onclick="restore('${i.type}', ${i.id})">恢复</button><button class="btn btn-sm btn-outline-danger ms-2" onclick="permDelete('${i.type}', ${i.id})">删除</button></td></tr>`;
         });
     }
-    function prepEditPost(id, content) { document.getElementById('postModalTitle').innerText = '修改动态'; document.getElementById('editPostId').value = id; document.getElementById('post-content').value = content; new bootstrap.Modal(document.getElementById('postModal')).show(); }
-    async function submitPost() { const id = document.getElementById('editPostId').value; const fd = new FormData(); fd.append('content', document.getElementById('post-content').value); for(let f of document.getElementById('post-imgs').files) fd.append('images', f); if(id) await api(`/community/posts/${id}`, 'PUT', fd, true); else await api('/community/posts', 'POST', fd, true); bootstrap.Modal.getInstance(document.getElementById('postModal')).hide(); document.getElementById('postModalTitle').innerText = '发布动态'; document.getElementById('editPostId').value = ''; document.getElementById('post-content').value = ''; document.getElementById('post-imgs').value = ''; showCommunity(); }
-    async function delPost(id) { if(confirm('确定删除？')) { await api(`/community/posts/${id}`, 'DELETE'); showCommunity(); } }
-    async function likePost(id) { await api(`/community/posts/${id}/like`, 'POST'); showCommunity(); }
-    async function postComment(id) { const c=document.getElementById(`c-input-${id}`).value; if(c){ await api(`/community/posts/${id}/comment?content=`+c, 'POST'); showCommunity(); } }
-    async function delComment(id) { if(confirm('确定删评？')) { await api(`/community/comments/${id}`, 'DELETE'); showCommunity(); } }
 
-    async function showMgmt() { setActive(document.getElementById('nav-mgmt')); showPage('page-mgmt'); const res = await api('/categories'); const cats = await res.json(); document.getElementById('mgmt-list').innerHTML = cats.map(c => `<li class="list-group-item d-flex justify-content-between align-items-center py-3"><span><span class="fw-bold">${c.name}</span> <span class="badge bg-light text-dark ms-2">${c.albumCount} 相册</span></span><div><button class="btn btn-sm btn-outline-primary me-2" onclick="editCat(${c.id})">编辑</button>${!c.isSystem ? `<button class="btn btn-sm btn-outline-danger" onclick="delCat(${c.id})">删除</button>`:''}</div></li>`).join(''); }
-    async function addCategory() { const n=document.getElementById('newCatName').value; if(n){await api('/admin/categories?name='+n, 'POST'); showMgmt(); loadSidebar();} }
-    async function editCat(id) { const n=prompt("新名称"); if(n){await api(`/admin/categories/${id}?name=`+n, 'PUT'); showMgmt(); loadSidebar();} }
-    async function delCat(id) { if(confirm('确定删除？')){await api(`/admin/categories/${id}`, 'DELETE'); showMgmt(); loadSidebar();} }
-    function showProfile() { document.getElementById('main-page').classList.add('d-none'); document.getElementById('profile-page').classList.remove('d-none'); document.getElementById('p-avatar').src = currentUser.avatar || 'https://via.placeholder.com/100'; document.getElementById('p-username').innerText = currentUser.username; document.getElementById('p-role').innerText = currentUser.role==='ROLE_ADMIN'?'管理员':'普通用户'; document.getElementById('pf-first').value = currentUser.firstName||''; document.getElementById('pf-last').value = currentUser.lastName||''; document.getElementById('pf-email').value = currentUser.email||''; document.getElementById('pf-phone').value = currentUser.phone||''; document.getElementById('pf-bio').value = currentUser.bio||''; switchProfileTab('info'); }
-    function closeProfile() { document.getElementById('profile-page').classList.add('d-none'); document.getElementById('main-page').classList.remove('d-none'); updateNavUser(); }
-    function switchProfileTab(tab) { document.getElementById('tab-p-info').classList.add('d-none'); document.getElementById('tab-p-users').classList.add('d-none'); document.getElementById('btn-info').classList.remove('active'); document.getElementById('btn-users')?.classList.remove('active'); if(tab === 'info') { document.getElementById('tab-p-info').classList.remove('d-none'); document.getElementById('btn-info').classList.add('active'); } else { document.getElementById('tab-p-users').classList.remove('d-none'); document.getElementById('btn-users').classList.add('active'); loadAllUsers(); } }
-    async function uploadAvatar() { const fd = new FormData(); fd.append('file', document.getElementById('avatarInput').files[0]); const res = await api('/users/avatar', 'POST', fd, true); currentUser = await res.json(); localStorage.setItem('user', JSON.stringify(currentUser)); document.getElementById('p-avatar').src = currentUser.avatar; }
-    async function saveProfile() { const body = { firstName:document.getElementById('pf-first').value, lastName:document.getElementById('pf-last').value, email:document.getElementById('pf-email').value, phone:document.getElementById('pf-phone').value, bio:document.getElementById('pf-bio').value }; const res = await api('/users/profile', 'PUT', body); currentUser = {...currentUser, ...await res.json()}; localStorage.setItem('user', JSON.stringify(currentUser)); alert('保存成功'); }
-    async function changePwd() { try { const res = await api('/users/change-password', 'POST', {currentPassword:document.getElementById('pwd-old').value, newPassword:document.getElementById('pwd-new').value}); if(res.ok) alert('修改成功'); else throw new Error(); } catch(e) { alert('失败'); } }
-    async function loadAllUsers() { const res = await api('/admin/users'); const users = await res.json(); document.getElementById('user-list').innerHTML = users.map(u => `<tr><td>${u.username}</td><td><select class="form-select form-select-sm" onchange="changeRole(${u.id}, this.value)"><option value="ROLE_USER" ${u.role==='ROLE_USER'?'selected':''}>普通用户</option><option value="ROLE_ADMIN" ${u.role==='ROLE_ADMIN'?'selected':''}>管理员</option></select></td><td><button class="btn btn-sm ${u.enabled?'btn-success':'btn-secondary'}" onclick="toggleUser(${u.id}, ${!u.enabled})">${u.enabled?'正常':'禁用'}</button></td><td><button class="btn btn-sm btn-danger" onclick="delUser(${u.id})"><i class="fas fa-trash"></i></button></td></tr>`).join(''); }
-    function showAddUser() { new bootstrap.Modal(document.getElementById('userModal')).show(); }
-    async function submitAddUser() { await api('/admin/users', 'POST', {username:document.getElementById('au-name').value, password:document.getElementById('au-pass').value, role:document.getElementById('au-role').value}); bootstrap.Modal.getInstance(document.getElementById('userModal')).hide(); loadAllUsers(); }
-    async function toggleUser(id,s) { await api(`/admin/users/${id}/status?enabled=${s}`, 'POST'); loadAllUsers(); }
-    async function changeRole(id,r) { await api(`/admin/users/${id}/role?role=${r}`, 'POST'); }
-    async function delUser(id) { if(confirm('删?')) { await api(`/admin/users/${id}`, 'DELETE'); loadAllUsers(); } }
+    async function restore(t, id) {
+        await api(`/recycle/${t}/${id}/restore`, 'POST');
+        showRecycle();
+    }
+
+    async function permDelete(t, id) {
+        if (confirm('确定彻底删除？')) {
+            await api(`/recycle/${t}/${id}`, 'DELETE');
+            showRecycle();
+        }
+    }
+
+    async function clearRecycle() {
+        if (confirm('确定清空？')) {
+            await api('/recycle/all', 'DELETE');
+            showRecycle();
+        }
+    }
+
+    async function showCommunity() {
+        setActive(null);
+        showPage('page-community');
+        const res = await api('/community/posts');
+        const posts = await res.json();
+        const div = document.getElementById('post-list');
+        div.innerHTML = '';
+        posts.forEach(p => {
+            let menu = '';
+            if (p.canEdit || p.canDelete) {
+                menu = `<div class="dropdown"><button class="btn btn-link text-dark no-arrow p-0" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-h"></i></button><ul class="dropdown-menu dropdown-menu-end">${p.canEdit ? `<li><a class="dropdown-item" href="#" onclick="prepEditPost(${p.id}, '${p.content}')">编辑</a></li>` : ''}${p.canDelete ? `<li><a class="dropdown-item text-danger" href="#" onclick="delPost(${p.id})">删除</a></li>` : ''}</ul></div>`;
+            }
+            div.innerHTML += `<div class="card post-card p-4 border-0 shadow-sm"><div class="d-flex justify-content-between"><div class="d-flex align-items-center mb-3"><img src="${p.userAvatar || 'https://via.placeholder.com/40'}" class="rounded-circle me-3" width="45" height="45"><div><div class="fw-bold">${p.username}</div><small class="text-muted">${p.timeAgo}</small></div></div>${menu}</div><p class="mb-3">${p.content}</p><div class="post-images-grid mb-3">${p.images.map(url => `<img src="${url}" onclick="showLightbox('${url}')">`).join('')}</div><div class="d-flex gap-4 text-muted mb-3"><span class="clickable" onclick="likePost(${p.id})"><i class="fas fa-heart me-1 ${p.hasLiked ? 'text-danger' : ''}"></i>${p.likeCount}</span><span><i class="fas fa-comment me-1"></i>${p.commentCount}</span></div><div class="bg-light p-3 rounded-3">${p.comments.map(c => `<div class="comment-item d-flex justify-content-between mb-2 small"><span><span class="fw-bold text-dark">${c.username}</span> <span class="text-muted ms-2">${c.timeAgo}</span><br>${c.content}</span>${c.canDelete ? `<i class="fas fa-trash delete-comment-icon" onclick="delComment(${c.id})"></i>` : ''}</div>`).join('')}<div class="input-group mt-2"><input type="text" class="form-control form-control-sm border-0" id="c-input-${p.id}" placeholder="写评论..."><button class="btn btn-sm btn-primary" onclick="postComment(${p.id})">发送</button></div></div></div>`;
+        });
+    }
+
+    function prepEditPost(id, content) {
+        document.getElementById('postModalTitle').innerText = '修改动态';
+        document.getElementById('editPostId').value = id;
+        document.getElementById('post-content').value = content;
+        new bootstrap.Modal(document.getElementById('postModal')).show();
+    }
+
+    async function submitPost() {
+        const id = document.getElementById('editPostId').value;
+        const fd = new FormData();
+        fd.append('content', document.getElementById('post-content').value);
+        for (let f of document.getElementById('post-imgs').files) fd.append('images', f);
+        if (id) await api(`/community/posts/${id}`, 'PUT', fd, true); else await api('/community/posts', 'POST', fd, true);
+        bootstrap.Modal.getInstance(document.getElementById('postModal')).hide();
+        document.getElementById('postModalTitle').innerText = '发布动态';
+        document.getElementById('editPostId').value = '';
+        document.getElementById('post-content').value = '';
+        document.getElementById('post-imgs').value = '';
+        showCommunity();
+    }
+
+    async function delPost(id) {
+        if (confirm('确定删除？')) {
+            await api(`/community/posts/${id}`, 'DELETE');
+            showCommunity();
+        }
+    }
+
+    async function likePost(id) {
+        await api(`/community/posts/${id}/like`, 'POST');
+        showCommunity();
+    }
+
+    async function postComment(id) {
+        const c = document.getElementById(`c-input-${id}`).value;
+        if (c) {
+            await api(`/community/posts/${id}/comment?content=` + c, 'POST');
+            showCommunity();
+        }
+    }
+
+    async function delComment(id) {
+        if (confirm('确定删评？')) {
+            await api(`/community/comments/${id}`, 'DELETE');
+            showCommunity();
+        }
+    }
+
+    async function showMgmt() {
+        setActive(document.getElementById('nav-mgmt'));
+        showPage('page-mgmt');
+        const res = await api('/categories');
+        const cats = await res.json();
+        document.getElementById('mgmt-list').innerHTML = cats.map(c => `<li class="list-group-item d-flex justify-content-between align-items-center py-3"><span><span class="fw-bold">${c.name}</span> <span class="badge bg-light text-dark ms-2">${c.albumCount} 相册</span></span><div><button class="btn btn-sm btn-outline-primary me-2" onclick="editCat(${c.id})">编辑</button>${!c.isSystem ? `<button class="btn btn-sm btn-outline-danger" onclick="delCat(${c.id})">删除</button>` : ''}</div></li>`).join('');
+    }
+
+    async function addCategory() {
+        const n = document.getElementById('newCatName').value;
+        if (n) {
+            await api('/admin/categories?name=' + n, 'POST');
+            showMgmt();
+            loadSidebar();
+        }
+    }
+
+    async function editCat(id) {
+        const n = prompt("新名称");
+        if (n) {
+            await api(`/admin/categories/${id}?name=` + n, 'PUT');
+            showMgmt();
+            loadSidebar();
+        }
+    }
+
+    async function delCat(id) {
+        if (confirm('确定删除？')) {
+            await api(`/admin/categories/${id}`, 'DELETE');
+            showMgmt();
+            loadSidebar();
+        }
+    }
+
+    function showProfile() {
+        document.getElementById('main-page').classList.add('d-none');
+        document.getElementById('profile-page').classList.remove('d-none');
+        document.getElementById('p-avatar').src = currentUser.avatar || 'https://via.placeholder.com/100';
+        document.getElementById('p-username').innerText = currentUser.username;
+        document.getElementById('p-role').innerText = currentUser.role === 'ROLE_ADMIN' ? '管理员' : '普通用户';
+        document.getElementById('pf-first').value = currentUser.firstName || '';
+        document.getElementById('pf-last').value = currentUser.lastName || '';
+        document.getElementById('pf-email').value = currentUser.email || '';
+        document.getElementById('pf-phone').value = currentUser.phone || '';
+        document.getElementById('pf-bio').value = currentUser.bio || '';
+        switchProfileTab('info');
+    }
+
+    function closeProfile() {
+        document.getElementById('profile-page').classList.add('d-none');
+        document.getElementById('main-page').classList.remove('d-none');
+        updateNavUser();
+    }
+
+    function switchProfileTab(tab) {
+        document.getElementById('tab-p-info').classList.add('d-none');
+        document.getElementById('tab-p-users').classList.add('d-none');
+        document.getElementById('btn-info').classList.remove('active');
+        document.getElementById('btn-users')?.classList.remove('active');
+        if (tab === 'info') {
+            document.getElementById('tab-p-info').classList.remove('d-none');
+            document.getElementById('btn-info').classList.add('active');
+        } else {
+            document.getElementById('tab-p-users').classList.remove('d-none');
+            document.getElementById('btn-users').classList.add('active');
+            loadAllUsers();
+        }
+    }
+
+    async function uploadAvatar() {
+        const fd = new FormData();
+        fd.append('file', document.getElementById('avatarInput').files[0]);
+        const res = await api('/users/avatar', 'POST', fd, true);
+        currentUser = await res.json();
+        localStorage.setItem('user', JSON.stringify(currentUser));
+        document.getElementById('p-avatar').src = currentUser.avatar;
+    }
+
+    async function saveProfile() {
+        const body = {
+            firstName: document.getElementById('pf-first').value,
+            lastName: document.getElementById('pf-last').value,
+            email: document.getElementById('pf-email').value,
+            phone: document.getElementById('pf-phone').value,
+            bio: document.getElementById('pf-bio').value
+        };
+        const res = await api('/users/profile', 'PUT', body);
+        currentUser = {...currentUser, ...await res.json()};
+        localStorage.setItem('user', JSON.stringify(currentUser));
+        alert('保存成功');
+    }
+
+    async function changePwd() {
+        try {
+            const res = await api('/users/change-password', 'POST', {
+                currentPassword: document.getElementById('pwd-old').value,
+                newPassword: document.getElementById('pwd-new').value
+            });
+            if (res.ok) alert('修改成功'); else throw new Error();
+        } catch (e) {
+            alert('失败');
+        }
+    }
+
+    async function loadAllUsers() {
+        const res = await api('/admin/users');
+        const users = await res.json();
+        document.getElementById('user-list').innerHTML = users.map(u => `<tr><td>${u.username}</td><td><select class="form-select form-select-sm" onchange="changeRole(${u.id}, this.value)"><option value="ROLE_USER" ${u.role === 'ROLE_USER' ? 'selected' : ''}>普通用户</option><option value="ROLE_ADMIN" ${u.role === 'ROLE_ADMIN' ? 'selected' : ''}>管理员</option></select></td><td><button class="btn btn-sm ${u.enabled ? 'btn-success' : 'btn-secondary'}" onclick="toggleUser(${u.id}, ${!u.enabled})">${u.enabled ? '正常' : '禁用'}</button></td><td><button class="btn btn-sm btn-danger" onclick="delUser(${u.id})"><i class="fas fa-trash"></i></button></td></tr>`).join('');
+    }
+
+    function showAddUser() {
+        new bootstrap.Modal(document.getElementById('userModal')).show();
+    }
+
+    async function submitAddUser() {
+        await api('/admin/users', 'POST', {
+            username: document.getElementById('au-name').value,
+            password: document.getElementById('au-pass').value,
+            role: document.getElementById('au-role').value
+        });
+        bootstrap.Modal.getInstance(document.getElementById('userModal')).hide();
+        loadAllUsers();
+    }
+
+    async function toggleUser(id, s) {
+        await api(`/admin/users/${id}/status?enabled=${s}`, 'POST');
+        loadAllUsers();
+    }
+
+    async function changeRole(id, r) {
+        await api(`/admin/users/${id}/role?role=${r}`, 'POST');
+    }
+
+    async function delUser(id) {
+        if (confirm('删?')) {
+            await api(`/admin/users/${id}`, 'DELETE');
+            loadAllUsers();
+        }
+    }
 </script>
 </body>
 </html>

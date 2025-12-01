@@ -11,6 +11,8 @@ import java.util.List;
 @Repository
 public interface PhotoRepository extends JpaRepository<Photo, Long> {
     List<Photo> findByAlbumAndIsDeletedFalse(Album album);
+
     List<Photo> findByUserAndIsDeletedTrue(User user);
+
     List<Photo> findByAlbum(Album album);
 }

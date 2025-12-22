@@ -86,7 +86,7 @@ public class ApiController {
         String login = req.get("username");
         User u = userRepo.findByUsernameOrEmail(login, login).orElseThrow(() -> new RuntimeException("用户不存在"));
         if (!encoder.matches(req.get("password"), u.getPassword()) || !u.isEnabled())
-            throw new RuntimeException("密码错误或账号禁用");
+            throw new RuntimeException("密码错误");
         String token = Jwts.builder().setSubject(u.getUsername()).claim("role", u.getRole()).setExpiration(new Date(System.currentTimeMillis() + 86400000)).signWith(Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8))).compact();
         return Map.of("token", token, "user", u);
     }
@@ -104,7 +104,7 @@ public class ApiController {
         return userRepo.save(u);
     }
 
-    // --- Profile ---
+    // --- Profile, Users, Categories (Same as before) ---
     @PutMapping("/users/profile")
     public User updateProfile(@RequestBody User form) {
         User u = getCurrentUser();
@@ -131,7 +131,6 @@ public class ApiController {
         userRepo.save(u);
     }
 
-    // --- Admin Users ---
     @GetMapping("/admin/users")
     public List<User> getUsers() {
         return userRepo.findAll();
@@ -162,7 +161,6 @@ public class ApiController {
         userRepo.deleteById(id);
     }
 
-    // --- Categories ---
     @GetMapping("/categories")
     public List<CategoryDto> getCategories() {
         return catRepo.findAll().stream().map(c -> {
@@ -238,6 +236,7 @@ public class ApiController {
         return albumRepo.save(a);
     }
 
+    // 关键修改：删除相册时，把里面的所有图片也都标记为软删除
     @PostMapping("/albums/{id}/recycle")
     public void recycleAlbum(@PathVariable Long id) {
         Album a = albumRepo.findById(id).orElseThrow();
@@ -245,6 +244,16 @@ public class ApiController {
         if (a.getUser().getId().equals(u.getId()) || u.getRole().equals("ROLE_ADMIN")) {
             a.setDeleted(true);
             a.setDeleteTime(LocalDateTime.now());
+            // 软删除所有图片
+            List<Photo> photos = photoRepo.findByAlbum(a);
+            for (Photo p : photos) {
+                if (!p.isDeleted()) { // 只有没删的才需要设置时间，避免覆盖旧的删除时间
+                    p.setDeleted(true);
+                    p.setDeleteTime(LocalDateTime.now());
+                }
+                // 注意：这里我们不重置照片的删除状态，只要相册删了，照片就算删了
+            }
+            photoRepo.saveAll(photos);
             albumRepo.save(a);
         }
     }
@@ -254,21 +263,21 @@ public class ApiController {
     public List<PhotoDto> getPhotos(@PathVariable Long id) {
         User u = getCurrentUser();
         Album a = albumRepo.findById(id).orElseThrow();
+        // 只显示未删除的图片
         return photoRepo.findByAlbumAndIsDeletedFalse(a).stream()
                 .filter(p -> !"hidden".equals(p.getPermission()) || p.getUser().getId().equals(u.getId()) || u.getRole().equals("ROLE_ADMIN"))
                 .map(p -> {
                     PhotoDto d = new PhotoDto();
-                    d.setId(p.getId());
-                    d.setUrl(p.getUrl());
-                    d.setOriginalName(p.getOriginalName());
-                    d.setPermission(p.getPermission());
-                    d.setTags(p.getTags());
-                    d.setUserId(p.getUser().getId());
-                    d.setUserName(p.getUser().getUsername());
-                    d.setUserAvatar(p.getUser().getAvatar());
-                    d.setCreateTime(formatTime(p.getCreateTime()));
-
-                    d.setCanDelete(p.getUser().getId().equals(u.getId()) || u.getRole().equals("ROLE_ADMIN"));
+                    d.id = p.getId();
+                    d.url = p.getUrl();
+                    d.originalName = p.getOriginalName();
+                    d.permission = p.getPermission();
+                    d.tags = p.getTags();
+                    d.userId = p.getUser().getId();
+                    d.userName = p.getUser().getUsername();
+                    d.userAvatar = p.getUser().getAvatar();
+                    d.createTime = formatTime(p.getCreateTime());
+                    d.canDelete = p.getUser().getId().equals(u.getId()) || u.getRole().equals("ROLE_ADMIN");
                     return d;
                 }).collect(Collectors.toList());
     }
@@ -311,55 +320,94 @@ public class ApiController {
         }
     }
 
-    // --- Recycle Bin ---
+    // --- Recycle Bin (Major Update) ---
     @GetMapping("/recycle")
-    public List<RecycleItemDto> getRecycleBin() {
+    public RecycleBinView getRecycleBin() {
         User u = getCurrentUser();
-        List<RecycleItemDto> list = new ArrayList<>();
-        albumRepo.findByUserAndIsDeletedTrue(u).forEach(a -> {
-            RecycleItemDto d = new RecycleItemDto();
-            d.id = a.getId();
-            d.name = a.getName();
-            d.type = "album";
-            d.deleteTime = getTimeAgo(a.getDeleteTime());
-            list.add(d);
-        });
-        photoRepo.findByUserAndIsDeletedTrue(u).forEach(p -> {
-            RecycleItemDto d = new RecycleItemDto();
-            d.id = p.getId();
-            d.name = p.getOriginalName();
-            d.type = "photo";
-            d.deleteTime = getTimeAgo(p.getDeleteTime());
-            d.originalUrl = p.getUrl();
-            list.add(d);
-        });
-        return list;
+        RecycleBinView view = new RecycleBinView();
+
+        // 1. 获取所有已删除的相册
+        List<Album> deletedAlbums = albumRepo.findByUserAndIsDeletedTrue(u);
+        view.deletedAlbums = deletedAlbums.stream().map(a -> {
+            RecycleAlbumItem item = new RecycleAlbumItem();
+            item.id = a.getId();
+            item.name = a.getName();
+            item.deleteTime = getTimeAgo(a.getDeleteTime());
+            item.coverUrl = a.getCoverUrl();
+            // 获取该相册下所有的图片（无论图片是否之前被删，只要相册删了，它们都在回收站里）
+            List<Photo> allPhotosInAlbum = photoRepo.findByAlbum(a);
+            item.photos = allPhotosInAlbum.stream().map(p -> {
+                RecyclePhotoItem pi = new RecyclePhotoItem();
+                pi.id = p.getId();
+                pi.name = p.getOriginalName();
+                pi.url = p.getUrl();
+                pi.deleteTime = getTimeAgo(p.getDeleteTime());
+                pi.albumId = a.getId();
+                return pi;
+            }).collect(Collectors.toList());
+            return item;
+        }).collect(Collectors.toList());
+
+        // 2. 获取“散落”的已删除图片（即：图片删了，但相册没删）
+        List<Photo> loosePhotos = photoRepo.findByUserAndIsDeletedTrue(u);
+        view.loosePhotos = loosePhotos.stream()
+                .filter(p -> !p.getAlbum().isDeleted()) // 过滤掉那些相册也删了的，因为它们已经在上面展示了
+                .map(p -> {
+                    RecyclePhotoItem pi = new RecyclePhotoItem();
+                    pi.id = p.getId();
+                    pi.name = p.getOriginalName();
+                    pi.url = p.getUrl();
+                    pi.deleteTime = getTimeAgo(p.getDeleteTime());
+                    return pi;
+                }).collect(Collectors.toList());
+
+        return view;
     }
 
+    // 清空回收站
     @DeleteMapping("/recycle/all")
     public void clearRecycle() {
         User u = getCurrentUser();
+        // 清理散落图片
         List<Photo> photos = photoRepo.findByUserAndIsDeletedTrue(u);
         photoRepo.deleteAll(photos);
+        // 清理已删相册（级联清理里面的图片）
         List<Album> albums = albumRepo.findByUserAndIsDeletedTrue(u);
         for (Album a : albums) {
-            List<Photo> ap = photoRepo.findByAlbum(a);
-            photoRepo.deleteAll(ap);
+            List<Photo> allP = photoRepo.findByAlbum(a);
+            photoRepo.deleteAll(allP);
         }
         albumRepo.deleteAll(albums);
     }
 
+    // 恢复逻辑
     @PostMapping("/recycle/{type}/{id}/restore")
     public void restore(@PathVariable String type, @PathVariable Long id) {
         if ("album".equals(type)) {
-            Album a = albumRepo.findById(id).orElseThrow();
-            a.setDeleted(false);
-            albumRepo.save(a);
+            // 恢复相册：恢复相册 + 所有图片
+            restoreAlbumAndPhotos(id);
         } else {
+            // 恢复图片
             Photo p = photoRepo.findById(id).orElseThrow();
-            p.setDeleted(false);
-            photoRepo.save(p);
+            if (p.getAlbum().isDeleted()) {
+                // 特殊需求：如果相册已删除，恢复图片时，相册和其他图片也一起恢复
+                restoreAlbumAndPhotos(p.getAlbum().getId());
+            } else {
+                // 相册没删，只恢复这张图
+                p.setDeleted(false);
+                photoRepo.save(p);
+            }
         }
+    }
+
+    // 辅助：恢复相册及内容
+    private void restoreAlbumAndPhotos(Long albumId) {
+        Album a = albumRepo.findById(albumId).orElseThrow();
+        a.setDeleted(false);
+        albumRepo.save(a);
+        List<Photo> photos = photoRepo.findByAlbum(a);
+        for (Photo p : photos) p.setDeleted(false);
+        photoRepo.saveAll(photos);
     }
 
     @DeleteMapping("/recycle/{type}/{id}")
@@ -388,12 +436,9 @@ public class ApiController {
             d.likeCount = p.getLikes().size();
             d.commentCount = p.getComments().size();
             d.hasLiked = likeRepo.findByUserAndPost(u, p).isPresent();
-
-            // 权限
             boolean isAuthor = p.getUser().getId().equals(u.getId());
             d.setCanEdit(isAuthor);
             d.setCanDelete(isAuthor || isAdmin);
-
             d.comments = p.getComments().stream().map(c -> {
                 CommentDto cd = new CommentDto();
                 cd.id = c.getId();
@@ -503,15 +548,6 @@ public class ApiController {
     }
 
     @Data
-    static class RecycleItemDto {
-        Long id;
-        String name;
-        String type;
-        String deleteTime;
-        String originalUrl;
-    }
-
-    @Data
     static class PostDto {
         Long id;
         String content;
@@ -519,11 +555,12 @@ public class ApiController {
         String username;
         String userAvatar;
         String timeAgo;
+        boolean isOwner;
         int likeCount;
         int commentCount;
         boolean hasLiked;
         boolean canEdit;
-        boolean canDelete; // 明确权限
+        boolean canDelete;
         List<CommentDto> comments;
     }
 
@@ -533,7 +570,7 @@ public class ApiController {
         String username;
         String content;
         String timeAgo;
-        boolean canDelete; // 明确权限
+        boolean canDelete;
     }
 
     @Data
@@ -543,5 +580,30 @@ public class ApiController {
         int albumCount;
         String createTime;
         boolean isSystem;
+    }
+
+    // --- 新增：回收站专用结构 ---
+    @Data
+    static class RecycleBinView {
+        List<RecycleAlbumItem> deletedAlbums; // 已删除的相册（及其内部图片）
+        List<RecyclePhotoItem> loosePhotos;   // 未删除相册中被单独删除的图片
+    }
+
+    @Data
+    static class RecycleAlbumItem {
+        Long id;
+        String name;
+        String deleteTime;
+        String coverUrl;
+        List<RecyclePhotoItem> photos; // 相册内的图片
+    }
+
+    @Data
+    static class RecyclePhotoItem {
+        Long id;
+        String name;
+        String deleteTime;
+        String url;
+        Long albumId;
     }
 }
